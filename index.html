@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:" />
+  <title>AFTERLIGHT</title>
+  <link rel="icon" href="./favicon.svg" />
+  
+  <script type="module" crossorigin src="./assets/index-CLWj1NTg.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Dpe-s7je.css">
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <section id="loading" class="screen visible center">
+    <div class="logo small">AFTERLIGHT</div>
+    <div id="loading-text" class="mono">Starting…</div>
+  </section>
+
+  <section id="error" class="screen center">
+    <div class="panel"><h2>Cannot start</h2><p id="error-text"></p></div>
+  </section>
+
+  <section id="menu" class="screen">
+    <div class="menu-inner">
+      <div class="logo">AFTERLIGHT</div>
+      <div class="tagline">The world stopped. Something didn't.</div>
+      <nav class="menu-buttons">
+        <button class="btn" id="btn-continue" data-action="continue">Continue</button>
+        <button class="btn" data-action="new">New Game</button>
+        <button class="btn" data-action="settings">Settings</button>
+        <button class="btn" data-action="credits">Credits</button>
+        <button class="btn desktop-only" data-action="quit">Quit</button>
+      </nav>
+      <div id="storage-warning" class="warning"></div>
+    </div>
+    <div class="menu-foot mono">A game by BhmN · v1.1</div>
+  </section>
+
+  <section id="gate" class="screen center dim top">
+    <button class="btn" data-action="gate">Click to continue</button>
+  </section>
+
+  <section id="hud" class="screen hud">
+    <div id="objective"><div class="lbl mono">OBJECTIVE</div><div id="objective-text"></div></div>
+    <div id="threat" class="threat"></div>
+    <div id="crosshair"></div>
+    <div id="prompt"><kbd id="prompt-key">E</kbd><span id="prompt-label"></span><div id="prompt-hint"></div></div>
+    <div id="vitals">
+      <div class="bar" id="bar-health"><span class="lbl">✚ HEALTH</span><div class="track"><div class="fill"></div></div><span class="val"></span></div>
+      <div class="bar" id="bar-stamina"><span class="lbl">» STAMINA</span><div class="track"><div class="fill"></div></div><span class="val"></span></div>
+      <div class="bar" id="bar-battery"><span class="lbl">▮ LIGHT</span><div class="track"><div class="fill"></div></div><span class="val"></span></div>
+      <div id="noise" class="mono"></div>
+      <div id="low-battery" class="mono warn">⚠ BATTERY LOW</div>
+    </div>
+    <div id="memory-log"></div>
+    <div id="toasts"></div>
+    <div id="subtitle"></div>
+    <div id="onboarding"></div>
+    <div id="damage"></div>
+    <div id="vents"><div></div><div></div><div></div><span class="mono">HIDDEN · E to leave</span></div>
+  </section>
+
+  <section id="pause" class="screen center dim">
+    <div class="panel narrow">
+      <h2>PAUSED</h2>
+      <button class="btn" data-action="resume">Resume</button>
+      <button class="btn" data-action="save">Save</button>
+      <button class="btn" data-action="settings">Settings</button>
+      <button class="btn" data-action="mainmenu">Main Menu</button>
+      <button class="btn desktop-only" data-action="quit">Quit to Desktop</button>
+    </div>
+  </section>
+
+  <section id="settings" class="screen center dim">
+    <div class="panel wide">
+      <h2>SETTINGS</h2>
+      <div class="cols">
+        <div>
+          <h4>Video</h4>
+          <label>Graphics quality <select id="set-quality"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+          <label>Resolution scale <input id="set-res" type="range" min="0.5" max="1" step="0.05" /></label>
+          <label>Brightness <input id="set-brightness" type="range" min="0.6" max="1.8" step="0.05" /></label>
+          <label class="chk"><input id="set-fullscreen" type="checkbox" /> Fullscreen</label>
+          <label class="chk"><input id="set-motion" type="checkbox" /> Reduce camera motion</label>
+          <label class="chk"><input id="set-bloom" type="checkbox" /> Bloom (light glow)</label>
+          <label class="chk"><input id="set-atmos" type="checkbox" /> Atmospheric effects (light shafts, dust, lightning)</label>
+          <label class="chk"><input id="set-flashshadow" type="checkbox" /> Flashlight shadows &amp; lens pattern (Medium/High)</label>
+          <h4>Audio</h4>
+          <label>Master <input id="set-master" type="range" min="0" max="1" step="0.05" /></label>
+          <label>Music <input id="set-music" type="range" min="0" max="1" step="0.05" /></label>
+          <label>Effects <input id="set-sfx" type="range" min="0" max="1" step="0.05" /></label>
+          <h4>Mouse</h4>
+          <label>Sensitivity <input id="set-sens" type="range" min="0.2" max="3" step="0.05" /></label>
+          <label class="chk"><input id="set-invert" type="checkbox" /> Invert Y</label>
+        </div>
+        <div>
+          <h4>Controls <small>(click to rebind)</small></h4>
+          <div id="set-keys"></div>
+          <button class="btn small ghost" id="set-keys-reset">Reset controls</button>
+          <p class="note">Crouch also works on <kbd>C</kbd>. In a browser window, Ctrl-combos can trigger browser shortcuts. Play fullscreen or use C.</p>
+        </div>
+      </div>
+      <button class="btn" data-action="back">Back</button>
+    </div>
+  </section>
+
+  <section id="credits" class="screen center dim">
+    <div class="panel narrow credits">
+      <h2>CREDITS</h2>
+      <h4>Game concept, creative direction &amp; project ownership</h4>
+      <p class="big">BhmN</p>
+      <h4>Design, engineering, art &amp; sound implementation</h4>
+      <p>Built with Claude (Anthropic) under BhmN's direction</p>
+      <h4>Technology</h4>
+      <p>three.js (MIT) · TypeScript · Vite · Electron (desktop build)</p>
+      <h4>Assets</h4>
+      <p>All textures, models, sounds and music are generated procedurally at runtime. No third-party art or audio assets are used.</p>
+      <button class="btn" data-action="back">Back</button>
+    </div>
+  </section>
+
+  <section id="inventory" class="screen center dim">
+    <div class="panel wide inv">
+      <h2>INVENTORY <small class="mono">Tab / Esc to close</small></h2>
+      <div class="inv-cols">
+        <div id="inv-grid"></div>
+        <div id="inv-detail"></div>
+      </div>
+      <h4>Field crafting</h4>
+      <div id="inv-craft"></div>
+    </div>
+  </section>
+
+  <section id="map" class="screen center dim">
+    <div class="map-wrap">
+      <div class="mono map-head">RECOVERED SCHEMATIC · VESPER-9 / SECTOR 4 <small>M / Esc to close</small></div>
+      <canvas id="map-canvas"></canvas>
+      <div id="map-objective" class="mono"></div>
+    </div>
+  </section>
+
+  <section id="reader" class="screen center dim">
+    <div class="panel doc">
+      <h3 id="reader-title"></h3>
+      <pre id="reader-body"></pre>
+      <button class="btn small" id="reader-close">Close [E]</button>
+    </div>
+  </section>
+
+  <section id="choice" class="screen center dim">
+    <div class="panel doc terminal">
+      <h3 id="choice-title"></h3>
+      <pre id="choice-body"></pre>
+      <div id="choice-options"></div>
+    </div>
+  </section>
+
+  <section id="confirm" class="screen center dim top">
+    <div class="panel narrow"><p id="confirm-text"></p><div class="row"><button class="btn" id="confirm-yes">Yes</button><button class="btn ghost" id="confirm-no">No</button></div></div>
+  </section>
+
+  <section id="death" class="screen center dim red">
+    <div class="panel narrow">
+      <h2>SIGNAL LOST</h2>
+      <p class="mono">Your vitals stopped transmitting.</p>
+      <button class="btn" data-action="load">Load last save</button>
+      <button class="btn ghost" data-action="mainmenu">Main Menu</button>
+    </div>
+  </section>
+
+  <section id="ending" class="screen center dim black">
+    <div class="panel doc ending">
+      <h2 id="ending-title"></h2>
+      <pre id="ending-body"></pre>
+      <pre id="ending-stats" class="mono"></pre>
+      <p class="mono fin">AFTERLIGHT · a game by BhmN</p>
+      <button class="btn" data-action="mainmenu">Return to Main Menu</button>
+    </div>
+  </section>
+
+</body>
+</html>
